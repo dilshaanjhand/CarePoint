@@ -1,5 +1,7 @@
 # CarePoint
 
+[Watch the demo video](https://youtu.be/7tUb9dstr_s)
+
 CarePoint is a healthcare assistant desktop app built with Python, Kivy, and LangChain. Patients and doctors can register, log in, and use an AI agent (GPT-4o-mini). Doctors can use it to look up possible diseases from symptoms, find treatments, and chat with a healthcare assistant. Patients can get personalized health tips and chat with a healthcare assistant.
 
 > **Disclaimer:** CarePoint is for educational purposes only. It is not a substitute for professional medical advice, diagnosis, or treatment. Always consult a qualified healthcare provider.
