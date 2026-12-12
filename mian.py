@@ -181,7 +181,6 @@ class ResearchResponse(BaseModel):
     sources: list[str]
     tools_used: list[str]
 
-llm = ChatOpenAI(model="gpt-4o-mini")
 parser = PydanticOutputParser(pydantic_object=ResearchResponse)
 
 prompt = ChatPromptTemplate.from_messages(
@@ -200,14 +199,18 @@ prompt = ChatPromptTemplate.from_messages(
     ]
 ).partial(format_instructions=parser.get_format_instructions())
 tools = [search_tool, save_tool]
-agent = create_tool_calling_agent(
-    llm=llm, 
-    prompt=prompt,
-    tools=tools
 
-)
+_agent_executor = None
 
-agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
+
+def get_agent_executor():
+    # Built on first use, so the app can open even without an API key.
+    global _agent_executor
+    if _agent_executor is None:
+        llm = ChatOpenAI(model="gpt-4o-mini")
+        agent = create_tool_calling_agent(llm=llm, prompt=prompt, tools=tools)
+        _agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
+    return _agent_executor
 
 
 class LoadingPopup(Popup):
@@ -227,12 +230,24 @@ class LoadingPopup(Popup):
 
 
 def run_ai_request(query: str, on_complete):
+    if not os.getenv("OPENAI_API_KEY"):
+        Popup(
+            title="OpenAI API key needed",
+            content=Label(
+                text="Add your OpenAI API key to a file named .env\nin the project folder:\n\nOPENAI_API_KEY=your_key_here\n\nThen restart the app.",
+                halign="center",
+                valign="middle",
+            ),
+            size_hint=(0.7, 0.45),
+        ).open()
+        return
+
     loading_popup = LoadingPopup()
     loading_popup.open()
 
     def worker():
         try:
-            raw_response = agent_executor.invoke({"query": query})
+            raw_response = get_agent_executor().invoke({"query": query})
             structured_response = parser.parse(raw_response.get("output"))
             result = (structured_response, None)
         except Exception as error:
