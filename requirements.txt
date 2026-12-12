@@ -50,7 +50,7 @@ Kivy==2.3.2
 kivy-deps.angle==0.4.0; sys_platform == "win32"
 Kivy-Garden==0.1.5
 kivy_deps.glew==0.3.2; sys_platform == "win32"
-kivy_deps.sdl2==0.8.1
+kivy_deps.sdl2==0.8.1; sys_platform == "win32"
 kubernetes==37.0.1
 langchain==1.5.0
 langchain-anthropic==1.7.10
